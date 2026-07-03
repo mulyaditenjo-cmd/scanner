@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Live Scanner Absensi Guru</title>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <style>
+    body { margin:0; background:#0f172a; color:white; font-family:sans-serif; text-align:center; display:flex; flex-direction:column; justify-content:center; align-items:center; min-height:100vh; padding:16px;}
+    #reader { width:100%; max-width:340px; background:black; border-radius:24px; overflow:hidden; border: 4px solid #3b82f6;}
+    h3 { font-size: 20px; margin-bottom: 4px; font-weight: bold; tracking-tight;}
+    #info-kelas { font-size: 13px; color: #94a3b8; margin-bottom: 24px; font-weight: 500;}
+    button { background:#ef4444; color:white; border:none; padding:16px; width:100%; max-width:340px; border-radius:16px; font-weight:bold; font-size:15px; margin-top:24px; cursor:pointer;}
+  </style>
+</head>
+<body>
+
+  <h3>Pindai QR Absensi</h3>
+  <p id="info-kelas">Memuat data jadwal kelas...</p>
+  <div id="reader"></div>
+  <button onclick="window.close()">BATAL / KEMBALI</button>
+  
+  <script>
+    // Ambil parameter nama kelas & mapel dari URL untuk ditampilkan di layar
+    var urlParams = new URLSearchParams(window.location.search);
+    var kelas = urlParams.get('kelas') || '';
+    var mapel = urlParams.get('mapel') || '';
+    if(kelas || mapel) {
+      document.getElementById('info-kelas').innerText = "Kelas: " + kelas + " • " + mapel;
+    }
+
+    // Inisialisasi Murni Kamera Belakang Live Video
+    var scanner = new Html5Qrcode("reader");
+    scanner.start(
+      { facingMode: "environment" }, 
+      { fps: 15, qrbox: 240, aspectRatio: 1.0 },
+      function(txt) {
+        // KIRIM DATA KEMBALI KE WEB APP GOOGLE APPS SCRIPT ANDA
+        if (window.opener) {
+          window.opener.postMessage({ type: "BARCODE_SCANNED", code: txt }, "*");
+        }
+        scanner.stop().then(() => { window.close(); }).catch(() => { window.close(); });
+      }, 
+      function(err){}
+    ).catch(function(e){ 
+      alert("Gagal memuat kamera bawaan. Harap berikan izin akses kamera pada browser Anda.");
+      window.close(); 
+    });
+  </script>
+</body>
+</html>
